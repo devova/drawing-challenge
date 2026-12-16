@@ -1,0 +1,9 @@
+{
+  "rounds": [
+    {"name": "Christmas tree", "duration": 30, "filename": "tree.png"},
+    {"name": "Wrapped present", "duration": 30, "filename": "present.png"},
+    {"name": "Snowman", "duration": 60, "filename": "snowman.png"},
+    {"name": "Candy cane", "duration": 30, "filename": "candy-cane.png"},
+    {"name": "Christmas stocking", "duration": 60, "filename": "stocking.png"}
+  ]
+}

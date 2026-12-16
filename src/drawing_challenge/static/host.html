@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a30">
+  <title>Christmas Drawing Challenge · Host</title>
+  <link rel="icon" href="/static/templates/tree.png">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/host.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/host"><span class="brand-mark" aria-hidden="true">❄</span>Christmas Drawing Challenge</a>
+      <span class="host-label">HOST CONSOLE</span>
+      <span class="presence" id="presence"><span class="dot"></span><span id="connected">0 connected</span></span>
+    </div>
+  </header>
+  <main class="host-shell">
+    <header class="hero">
+      <div>
+        <h1>Christmas Drawing <em>Challenge</em></h1>
+        <p>Five seconds to look. Then draw from memory.</p>
+      </div>
+      <div class="hero-ornament" aria-hidden="true"><span>❄</span><i>✦</i><b>✧</b></div>
+    </header>
+    <nav class="tabs" role="tablist" aria-label="Host views">
+      <button id="tab-rounds" type="button" role="tab" aria-controls="rounds" aria-selected="true"><span aria-hidden="true">☷</span> Rounds</button>
+      <button id="tab-leaderboard" type="button" role="tab" aria-controls="leaderboard" aria-selected="false" tabindex="-1"><span aria-hidden="true">▥</span> Leaderboard</button>
+      <button id="tab-winners" type="button" role="tab" aria-controls="winners" aria-selected="false" tabindex="-1"><span aria-hidden="true">♕</span> Winners</button>
+      <button id="tab-invite" type="button" role="tab" aria-controls="invite" aria-selected="false" tabindex="-1"><span aria-hidden="true">⊞</span> Join &amp; rules</button>
+      <button id="tab-template" type="button" role="tab" aria-controls="template" aria-selected="false" tabindex="-1"><span aria-hidden="true">◈</span> Current template</button>
+    </nav>
+
+    <p class="connection-error notice" id="connection-error" role="status" hidden></p>
+
+    <section id="rounds" class="dashboard" role="tabpanel" aria-labelledby="tab-rounds">
+      <section class="panel schedule">
+        <header class="panel-heading">
+          <div><h2>Round schedule</h2><p>Choose the templates, timing, and order.</p></div>
+          <button type="button" class="button secondary" id="add-round"><span aria-hidden="true">＋</span> Add round</button>
+          <input id="add-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        </header>
+        <div class="rounds-list" id="round-list"></div>
+        <footer class="schedule-footer">
+          <p id="save-message" role="status"></p>
+          <button type="button" class="button secondary" id="save-rounds">Save rounds</button>
+        </footer>
+      </section>
+
+      <aside class="side-stack">
+        <section class="panel control">
+          <span class="status-chip" id="phase-label">Lobby open</span>
+          <h2 id="control-title">Ready to play?</h2>
+          <p id="control-description">Invite players and start when everyone has joined.</p>
+          <div class="progress-track" id="timer-track" hidden><div id="timer-progress"></div></div>
+          <button type="button" class="button primary wide" id="start-game">Start the game <span aria-hidden="true">→</span></button>
+          <button type="button" class="button secondary wide" id="next-round" disabled>Start next round <span aria-hidden="true">→</span></button>
+          <button type="button" class="button secondary wide" id="reset-game" hidden>Open a new lobby</button>
+          <p class="notice" role="status" id="action-message" hidden></p>
+        </section>
+        <section class="panel invite-teaser">
+          <span class="tile-icon" aria-hidden="true">⊞</span>
+          <div><h3>Invite players</h3><p>Let guests scan the QR code on their phones.</p></div>
+          <button type="button" class="text-button" id="show-invite">Show join QR <span aria-hidden="true">↗</span></button>
+        </section>
+      </aside>
+    </section>
+
+    <section id="leaderboard" class="panel standalone" role="tabpanel" aria-labelledby="tab-leaderboard" hidden>
+      <header class="panel-heading"><div><h2>Leaderboard</h2><p>Round scores add up as players submit.</p></div></header>
+      <div id="ranking"></div>
+    </section>
+
+    <section id="winners" class="panel standalone" role="tabpanel" aria-labelledby="tab-winners" hidden>
+      <header class="panel-heading"><div><h2>Winners</h2><p>The three highest totals take the podium.</p></div></header>
+      <div id="host-podium"></div>
+    </section>
+
+    <section id="invite" class="dashboard invite-layout" role="tabpanel" aria-labelledby="tab-invite" hidden>
+      <section class="panel standalone qr-panel">
+        <h2>Join the game</h2>
+        <p id="link-description">Scan this code with your phone camera.</p>
+        <img id="join-qr" width="246" height="246" alt="QR code for the player link">
+        <a id="join-link" target="_blank" rel="noopener"></a>
+        <button type="button" class="button secondary" id="copy-link">Copy player link</button>
+      </section>
+      <section class="panel standalone rules">
+        <h2>How to play</h2>
+        <ol>
+          <li><div><strong>Join on your phone</strong><p>Choose a name and a Christmas avatar before the host starts.</p></div></li>
+          <li><div><strong>Look for five seconds</strong><p>Memorize the template before it fades.</p></div></li>
+          <li><div><strong>Draw from memory</strong><p>Use the pencil and eraser. Submit when ready or let the timer submit for you.</p></div></li>
+          <li><div><strong>Climb the leaderboard</strong><p>Each drawing earns up to 100 points. Your round scores add up.</p></div></li>
+        </ol>
+      </section>
+    </section>
+
+    <section id="template" class="panel standalone template-panel" role="tabpanel" aria-labelledby="tab-template" hidden>
+      <header class="panel-heading"><div><h2 id="projection-title">Current template</h2><p id="projection-note">The template appears when a round starts.</p></div></header>
+      <img id="projection-image" alt="" hidden>
+    </section>
+  </main>
+</body>
+</html>

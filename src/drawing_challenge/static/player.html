@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a30">
+  <title>Christmas Drawing Challenge · Play</title>
+  <link rel="icon" href="/static/templates/tree.png">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/player.js"></script>
+</head>
+<body class="player-body">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/play"><span class="brand-mark" aria-hidden="true">❄</span>Christmas Drawing Challenge</a>
+      <span class="player-identity" id="player-identity"></span>
+    </div>
+  </header>
+  <main class="player-shell">
+    <p class="notice" id="player-message" role="status" hidden></p>
+    <form class="panel player-card join-card" id="join-form">
+      <div class="join-banner">
+        <span aria-hidden="true">✧ ❄ ✧</span>
+        <h1>Join the game</h1>
+      </div>
+      <div class="join-fields">
+        <label for="player-name">Your name</label>
+        <input id="player-name" name="name" autocomplete="nickname" maxlength="24" placeholder="Enter your name" required>
+        <fieldset>
+          <legend>Pick an avatar</legend>
+          <div id="avatar-picker" class="avatar-picker"></div>
+        </fieldset>
+        <button class="button primary wide" id="join-button" disabled>Join game <span aria-hidden="true">→</span></button>
+        <p id="join-status" class="form-status" role="status">Loading drawing tools…</p>
+        <button type="button" class="text-button" id="retry-tools" hidden>Retry loading drawing tools</button>
+      </div>
+    </form>
+
+    <section class="panel player-card waiting" id="waiting" hidden>
+      <div class="waiting-icon" id="waiting-icon" aria-hidden="true">❄</div>
+      <h1 id="waiting-title">You’re in!</h1>
+      <p id="waiting-description">Waiting for the host to start the game.</p>
+      <strong class="score-card" id="round-result" hidden></strong>
+      <p class="total-label" id="player-total"></p>
+    </section>
+
+    <section class="drawing-room" id="drawing-room" aria-label="Drawing round" hidden>
+      <header class="drawing-heading">
+        <div><p class="eyebrow" id="player-round"></p><h1 id="drawing-title"></h1></div>
+        <div class="countdown" id="player-clock" aria-label="Time remaining"></div>
+      </header>
+      <div class="drawing-board" id="board">
+        <canvas id="canvas" width="512" height="512" aria-label="Drawing board"></canvas>
+        <div class="template-overlay" id="preview-overlay" hidden>
+          <img id="preview-image" alt="">
+        </div>
+      </div>
+      <div class="drawing-tools" id="drawing-tools">
+        <div class="tools" role="group" aria-label="Drawing tools">
+          <button class="button tool-button" type="button" id="pencil" aria-pressed="true"><span aria-hidden="true">✎</span> Pencil</button>
+          <button class="button tool-button" type="button" id="eraser" aria-pressed="false"><span aria-hidden="true">▱</span> Eraser</button>
+        </div>
+        <button class="button primary" type="button" id="submit-drawing">Submit <span aria-hidden="true">→</span></button>
+      </div>
+      <p class="live-score" id="live-score" role="status"></p>
+    </section>
+
+    <section class="panel player-card finished" id="player-finished" hidden>
+      <h1>Christmas champions</h1>
+      <div id="player-podium"></div>
+      <p class="total-label" id="final-total"></p>
+    </section>
+  </main>
+</body>
+</html>

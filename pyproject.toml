@@ -1,0 +1,21 @@
+[project]
+name = "drawing-challenge"
+version = "0.1.0"
+description = "A multiplayer Christmas drawing challenge"
+readme = "README.md"
+authors = [
+    { name = "Volodymyr T", email = "volodymyr.trotsyshyn@getfliff.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.168.1",
+    "qrcode[pil]>=8.2",
+    "uvicorn>=0.38",
+]
+
+[project.scripts]
+drawing-challenge = "drawing_challenge:main"
+
+[build-system]
+requires = ["uv_build>=0.13.17,<0.14.0"]
+build-backend = "uv_build"
