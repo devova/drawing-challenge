@@ -8,13 +8,27 @@
   <link rel="icon" href="/static/templates/tree.png">
   <link rel="stylesheet" href="/static/style.css">
   <script type="module" src="/static/host.js"></script>
+  <script type="module" src="/static/playlist.js"></script>
 </head>
 <body class="host-body">
   <main class="host-shell">
     <header class="hero">
-      <div>
-        <h1>Christmas Drawing <em>Challenge</em></h1>
-        <p>Five seconds to look. Then draw from memory.</p>
+      <div class="hero-content">
+        <div class="hero-artwork"><img class="playlist-cover" id="playlist-cover" alt=""></div>
+        <div class="hero-title"><h1>Christmas Drawing <em>Challenge</em></h1></div>
+        <div class="hero-playlist" aria-label="Local music player" role="group">
+          <div class="playlist-track" aria-live="polite">
+            <strong id="playlist-title"></strong>
+            <span id="playlist-artist"></span>
+          </div>
+          <div class="playlist-controls">
+            <button type="button" class="button playlist-button" id="playlist-prev" aria-label="Previous track" title="Previous track"><span aria-hidden="true">⏮︎</span></button>
+            <button type="button" class="button playlist-button" id="playlist-play" aria-label="Play music" title="Play music"><span aria-hidden="true">▶</span></button>
+            <button type="button" class="button playlist-button" id="playlist-next" aria-label="Next track" title="Next track"><span aria-hidden="true">⏭︎</span></button>
+          </div>
+          <audio id="playlist-audio" preload="metadata" hidden></audio>
+          <p id="playlist-status" role="status" hidden></p>
+        </div>
       </div>
       <div class="hero-ornament" aria-hidden="true"><span>❄</span><i>✦</i><b>✧</b></div>
     </header>

@@ -23,3 +23,5 @@ OpenCV.js loads in the browser from the pinned OpenCV build. Scoring compares ou
 The server holds lobby membership, drawings’ scores, and game progress in memory. An omitted submission earns zero points. Ties are ordered by who joined first. The same gold, silver, and bronze podium appears on the host screen and players’ phones.
 
 The Winners celebration uses [Win Jingle by Fupi](https://opengameart.org/content/win-jingle), released under CC0.
+
+Host playlist artwork: the supplied *Eartha Kitt Revisited* cover, [Vaughn Monroe’s original *Let It Snow!* record label](https://commons.wikimedia.org/wiki/File:Let_It_Snow!_Let_It_Snow!_Let_It_Snow!_(Recording_Cover).jpeg), and [Frank Sinatra’s *Ultimate Christmas*](https://www.qobuz.com/au-en/album/ultimate-christmas-frank-sinatra/0060255773482).
