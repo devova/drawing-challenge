@@ -212,6 +212,7 @@ a { color: inherit; }
 .tabs button span { font-size: 1.1rem; line-height: 1; }
 
 .dashboard { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr); align-items: start; gap: 18px; }
+#leaderboard:not(:has(> .qr-panel)) { grid-template-columns: minmax(0, 1fr); }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
 .host-body .panel { background: #fffdf8cc; }
 .side-stack { display: grid; gap: 16px; }

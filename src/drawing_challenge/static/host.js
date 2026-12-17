@@ -21,7 +21,17 @@ function selectTab(tab) {
     button.tabIndex = selected ? 0 : -1;
     byId(button.getAttribute("aria-controls")).hidden = !selected;
   }
+  placeJoinPanel();
   if (tab.id === "tab-winners") celebrateWinners();
+}
+
+function placeJoinPanel() {
+  const panel = byId("join-panel");
+  const leaderboard = byId("leaderboard");
+  const showOnLeaderboard = state?.phase === "lobby" && !leaderboard.hidden;
+  const destination = showOnLeaderboard ? leaderboard : byId("invite");
+  if (panel.parentElement === destination) return;
+  destination.prepend(panel);
 }
 
 function celebrateWinners() {
@@ -295,7 +305,7 @@ function updateRankings() {
   if (container.dataset.snapshot === JSON.stringify(state.rankings)) return;
   container.dataset.snapshot = JSON.stringify(state.rankings);
   if (!state.rankings.length) {
-    container.replaceChildren(element("p", "Waiting for players to join. Share the QR code in Join & rules.", "empty-state"));
+    container.replaceChildren(element("p", "Waiting for players to join.", "empty-state"));
     return;
   }
   const table = element("table", "", "ranking-table");
@@ -324,6 +334,7 @@ function applyState(result) {
   if (state && result.now < state.now) return;
   const justFinished = result.phase === "finished" && state?.phase !== "finished";
   state = result;
+  placeJoinPanel();
   gameClock = state.now - performance.now();
   const count = state.rankings.filter((player) => player.online).length;
   byId("connected").textContent = count + " connected";

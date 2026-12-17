@@ -34,10 +34,10 @@
     </header>
     <div class="tabs-bar">
       <nav class="tabs" role="tablist" aria-label="Host views">
-        <button id="tab-rounds" type="button" role="tab" aria-controls="rounds" aria-selected="true"><span aria-hidden="true">☷</span> Rounds</button>
+        <button id="tab-invite" type="button" role="tab" aria-controls="invite" aria-selected="true"><span aria-hidden="true">⊞</span> Join &amp; rules</button>
+        <button id="tab-rounds" type="button" role="tab" aria-controls="rounds" aria-selected="false" tabindex="-1"><span aria-hidden="true">☷</span> Rounds</button>
         <button id="tab-leaderboard" type="button" role="tab" aria-controls="leaderboard" aria-selected="false" tabindex="-1"><span aria-hidden="true">▥</span> Leaderboard</button>
         <button id="tab-winners" type="button" role="tab" aria-controls="winners" aria-selected="false" tabindex="-1"><span aria-hidden="true">♕</span> Winners</button>
-        <button id="tab-invite" type="button" role="tab" aria-controls="invite" aria-selected="false" tabindex="-1"><span aria-hidden="true">⊞</span> Join &amp; rules</button>
         <button id="tab-template" type="button" role="tab" aria-controls="template" aria-selected="false" tabindex="-1"><span aria-hidden="true">◈</span> Current template</button>
       </nav>
       <span class="presence" id="presence"><span class="dot" aria-hidden="true"></span><span id="connected">0 connected</span></span>
@@ -45,7 +45,26 @@
 
     <p class="connection-error notice" id="connection-error" role="status" hidden></p>
 
-    <section id="rounds" class="dashboard" role="tabpanel" aria-labelledby="tab-rounds">
+    <section id="invite" class="dashboard invite-layout" role="tabpanel" aria-labelledby="tab-invite">
+      <section id="join-panel" class="panel standalone qr-panel">
+        <h2>Join the game</h2>
+        <p id="link-description">Scan this code with your phone camera.</p>
+        <img id="join-qr" width="246" height="246" alt="QR code for the player link">
+        <a id="join-link" target="_blank" rel="noopener"></a>
+        <button type="button" class="button secondary" id="copy-link">Copy player link</button>
+      </section>
+      <section class="panel standalone rules">
+        <h2>How to play</h2>
+        <ol>
+          <li><div><strong>Join on your phone</strong><p>Choose a name and a Christmas avatar before the host starts.</p></div></li>
+          <li><div><strong>Look for five seconds</strong><p>Memorize the template before it fades.</p></div></li>
+          <li><div><strong>Draw from memory</strong><p>Use the pencil and eraser. Submit when ready or let the timer submit for you.</p></div></li>
+          <li><div><strong>Climb the leaderboard</strong><p>Each drawing earns up to 100 points. Your round scores add up.</p></div></li>
+        </ol>
+      </section>
+    </section>
+
+    <section id="rounds" class="dashboard" role="tabpanel" aria-labelledby="tab-rounds" hidden>
       <section class="panel schedule">
         <header class="panel-heading">
           <div><h2>Round schedule</h2><p>Choose the templates, timing, and order.</p></div>
@@ -81,9 +100,11 @@
       </aside>
     </section>
 
-    <section id="leaderboard" class="panel standalone" role="tabpanel" aria-labelledby="tab-leaderboard" hidden>
-      <header class="panel-heading"><div><h2>Leaderboard</h2><p>Round scores add up as players submit.</p></div></header>
-      <div id="ranking"></div>
+    <section id="leaderboard" class="dashboard invite-layout" role="tabpanel" aria-labelledby="tab-leaderboard" hidden>
+      <section class="panel standalone">
+        <header class="panel-heading"><div><h2>Leaderboard</h2><p>Round scores add up as players submit.</p></div></header>
+        <div id="ranking"></div>
+      </section>
     </section>
 
     <section id="winners" class="panel standalone" role="tabpanel" aria-labelledby="tab-winners" hidden>
@@ -91,25 +112,6 @@
       <div id="host-podium"></div>
       <div class="winner-confetti" id="winner-confetti" aria-hidden="true"></div>
       <audio id="victory-sound" src="/static/sounds/victory.m4a" preload="auto" hidden></audio>
-    </section>
-
-    <section id="invite" class="dashboard invite-layout" role="tabpanel" aria-labelledby="tab-invite" hidden>
-      <section class="panel standalone qr-panel">
-        <h2>Join the game</h2>
-        <p id="link-description">Scan this code with your phone camera.</p>
-        <img id="join-qr" width="246" height="246" alt="QR code for the player link">
-        <a id="join-link" target="_blank" rel="noopener"></a>
-        <button type="button" class="button secondary" id="copy-link">Copy player link</button>
-      </section>
-      <section class="panel standalone rules">
-        <h2>How to play</h2>
-        <ol>
-          <li><div><strong>Join on your phone</strong><p>Choose a name and a Christmas avatar before the host starts.</p></div></li>
-          <li><div><strong>Look for five seconds</strong><p>Memorize the template before it fades.</p></div></li>
-          <li><div><strong>Draw from memory</strong><p>Use the pencil and eraser. Submit when ready or let the timer submit for you.</p></div></li>
-          <li><div><strong>Climb the leaderboard</strong><p>Each drawing earns up to 100 points. Your round scores add up.</p></div></li>
-        </ol>
-      </section>
     </section>
 
     <section id="template" class="panel standalone template-panel" role="tabpanel" aria-labelledby="tab-template" hidden>
