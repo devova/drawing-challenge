@@ -79,6 +79,18 @@ byId("show-invite").onclick = () => {
   byId("tab-invite").focus();
 };
 
+byId("toggle-demo").onclick = (event) => {
+  const button = event.currentTarget;
+  const demo = byId("rules-demo");
+  const showDemo = demo.hidden;
+  byId("rules-text").hidden = showDemo;
+  demo.hidden = !showDemo;
+  if (showDemo) demo.src = demo.dataset.src;
+  else demo.removeAttribute("src");
+  button.textContent = showDemo ? "Show rules" : "Demo";
+  button.setAttribute("aria-expanded", String(showDemo));
+};
+
 function iconButton(symbol, title, action, disabled = false) {
   const button = element("button", symbol, "icon-button");
   button.type = "button";

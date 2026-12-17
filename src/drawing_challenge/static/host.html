@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#153a30">
   <title>Christmas Drawing Challenge · Host</title>
   <link rel="icon" href="/static/templates/tree.png">
-  <link rel="stylesheet" href="/static/style.css?v=3">
-  <script type="module" src="/static/host.js"></script>
+  <link rel="stylesheet" href="/static/style.css?v=6">
+  <script type="module" src="/static/host.js?v=2"></script>
   <script type="module" src="/static/playlist.js?v=3"></script>
 </head>
 <body class="host-body">
@@ -56,13 +56,18 @@
         <button type="button" class="button secondary" id="copy-link">Copy player link</button>
       </section>
       <section class="panel standalone rules">
-        <h2>How to play</h2>
-        <ol>
+        <header class="panel-heading">
+          <h2>How to play</h2>
+          <button type="button" class="button secondary" id="toggle-demo" aria-controls="rules-demo" aria-expanded="false">Demo</button>
+        </header>
+        <ol id="rules-text">
           <li><div><strong>Join on your phone</strong><p>Choose a name and a Christmas avatar before the host starts.</p></div></li>
           <li><div><strong>Look for five seconds</strong><p>Memorize the template before it fades.</p></div></li>
           <li><div><strong>Draw from memory</strong><p>Use the pencil and eraser. Submit when ready or let the timer submit for you.</p></div></li>
           <li><div><strong>Climb the leaderboard</strong><p>Each drawing earns up to 100 points. Your round scores add up.</p></div></li>
         </ol>
+        <img class="rules-demo" id="rules-demo" data-src="/static/How%20to%20play.gif" width="510" height="720"
+          alt="Christmas Drawing Challenge gameplay demonstration" hidden>
       </section>
     </section>
 
