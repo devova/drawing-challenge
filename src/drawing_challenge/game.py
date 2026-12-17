@@ -128,6 +128,9 @@ class Game:
         self.final_round_count = completed
         return True
 
+    def player_drawing(self, player: dict) -> tuple[str, bytes] | None:
+        return self.drawings.get(self.index, {}).get(player["name"])
+
     def gallery_round(self, now: int) -> int | None:
         if self.phase(now) not in {"between", "finished"}:
             return None
@@ -178,9 +181,11 @@ class Game:
             state["gallery"] = self.gallery(now)
             state["submitted"] = sum(self.index in p["scores"] for p in self.players.values())
         if player is not None:
+            drawing = self.player_drawing(player)
             state["player"] = {
                 "name": player["name"], "avatar": player["avatar"],
                 "score": player["scores"].get(self.index), "total": sum(player["scores"].values()),
+                "drawing_id": drawing[0] if drawing else None,
             }
         return state
 
@@ -261,6 +266,13 @@ def create_app(data_dir: Path, origin: str, public: bool = False) -> FastAPI:
     @app.get("/api/player")
     async def player_state(player: Annotated[dict, Depends(get_player)]):
         return game.snapshot(now_ms(), player=player)
+
+    @app.get("/api/player/drawings/{drawing_id}")
+    async def submitted_drawing(drawing_id: str, player: Annotated[dict, Depends(get_player)]):
+        drawing = game.player_drawing(player)
+        if drawing is None or drawing[0] != drawing_id:
+            raise HTTPException(404, "Drawing not found.")
+        return Response(drawing[1], media_type="image/png", headers={"X-Content-Type-Options": "nosniff"})
 
     @app.get("/api/features/{round_id}")
     async def features(round_id: str, _: Annotated[dict, Depends(get_player)]):

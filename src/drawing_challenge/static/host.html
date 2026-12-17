@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#153a30">
   <title>Christmas Drawing Challenge · Host</title>
   <link rel="icon" href="/static/templates/tree.png">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=3">
   <script type="module" src="/static/host.js"></script>
-  <script type="module" src="/static/playlist.js"></script>
+  <script type="module" src="/static/playlist.js?v=3"></script>
 </head>
 <body class="host-body">
   <main class="host-shell">
@@ -26,6 +26,8 @@
             <button type="button" class="button playlist-button" id="playlist-play" aria-label="Play music" title="Play music"><span aria-hidden="true">▶</span></button>
             <button type="button" class="button playlist-button" id="playlist-next" aria-label="Next track" title="Next track"><span aria-hidden="true">⏭︎</span></button>
           </div>
+          <input class="playlist-volume" id="playlist-volume" type="range" min="0" max="100" value="20"
+            aria-label="Music volume" aria-valuetext="20%">
           <audio id="playlist-audio" preload="metadata" hidden></audio>
           <p id="playlist-status" role="status" hidden></p>
         </div>
@@ -126,6 +128,10 @@
       <section id="round-gallery" class="round-gallery" aria-labelledby="gallery-title" hidden>
         <h3 id="gallery-title">Round drawings</h3>
         <div id="round-drawings" class="drawings-grid"></div>
+        <footer id="gallery-actions" class="gallery-actions" hidden>
+          <p class="notice" role="status" id="gallery-action-message" hidden></p>
+          <button type="button" class="button primary" id="gallery-next-round">Start next round <span aria-hidden="true">→</span></button>
+        </footer>
       </section>
     </section>
   </main>

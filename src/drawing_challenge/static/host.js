@@ -203,7 +203,10 @@ function updateControls() {
   byId("add-round").disabled = !editing || rounds.length >= 24;
   byId("save-rounds").disabled = !editing || (!dirty && rounds.every((round) => round.features));
   byId("start-game").disabled = !editing || !state.rankings.some((player) => player.online);
-  byId("next-round").disabled = busy || phase !== "between";
+  const canAdvance = phase === "between";
+  byId("next-round").disabled = busy || !canAdvance;
+  byId("gallery-next-round").disabled = busy || !canAdvance;
+  byId("gallery-actions").hidden = !canAdvance;
   const showFinish = phase && phase !== "lobby" && phase !== "finished";
   byId("finish-game").hidden = !showFinish;
   const completed = state?.completed_rounds;
@@ -280,8 +283,9 @@ async function action(task, errorId) {
 }
 
 byId("save-rounds").onclick = () => action(saveRounds, "save-message");
-for (const [id, control] of [
-  ["start-game", "start"], ["next-round", "next"], ["finish-game", "finish"], ["reset-game", "reset"],
+for (const [id, control, errorId = "action-message"] of [
+  ["start-game", "start"], ["next-round", "next"], ["gallery-next-round", "next", "gallery-action-message"],
+  ["finish-game", "finish"], ["reset-game", "reset"],
 ]) {
   byId(id).onclick = () => action(async () => {
     const startsRound = control === "start" || control === "next";
@@ -297,7 +301,7 @@ for (const [id, control] of [
       selectTab(tab);
       tab.focus();
     }
-  }, "action-message");
+  }, errorId);
 }
 
 function updateRankings() {
@@ -329,6 +333,25 @@ function updateRankings() {
   container.replaceChildren(table);
 }
 
+function drawingCard(name, url, alt, label) {
+  const card = element("article", "", "drawing-card");
+  const preview = element("div", "", "drawing-preview");
+  if (url) {
+    const image = element("img");
+    image.src = url;
+    image.alt = alt;
+    image.loading = "lazy";
+    image.decoding = "async";
+    preview.append(image);
+  } else {
+    preview.append(element("p", "Drawing unavailable"));
+  }
+  const caption = element("div", "", "drawing-caption");
+  caption.append(element("strong", name), element("span", label, "score-pill"));
+  card.append(preview, caption);
+  return card;
+}
+
 function updateGallery(gallery) {
   const panel = byId("round-gallery");
   const grid = byId("round-drawings");
@@ -336,33 +359,18 @@ function updateGallery(gallery) {
   const snapshot = JSON.stringify(gallery ?? null);
   if (grid.dataset.gallery === snapshot) return;
   grid.dataset.gallery = snapshot;
+  message(byId("gallery-action-message"), "");
   if (!gallery) {
     grid.replaceChildren();
     return;
   }
-  if (!gallery.entries.length) {
-    grid.replaceChildren(element("p", "No drawings were submitted for this round.", "empty-state"));
-    return;
-  }
-  const cards = gallery.entries.map(({ name, score, drawing_id: drawingId }) => {
-    const card = element("article", "", "drawing-card");
-    const preview = element("div", "", "drawing-preview");
-    if (drawingId) {
-      const image = element("img");
-      image.src = "/api/host/drawings/" + encodeURIComponent(drawingId);
-      image.alt = "Drawing by " + name;
-      image.loading = "lazy";
-      image.decoding = "async";
-      preview.append(image);
-    } else {
-      preview.append(element("p", "Drawing unavailable"));
-    }
-    const caption = element("div", "", "drawing-caption");
-    caption.append(element("strong", name), element("span", score + " / 100", "score-pill"));
-    card.append(preview, caption);
-    return card;
-  });
-  grid.replaceChildren(...cards);
+  const template = drawingCard(gallery.name, templateUrl(gallery.filename), "Template for " + gallery.name, "Template");
+  template.classList.add("template-card");
+  const cards = gallery.entries.map(({ name, score, drawing_id: drawingId }) =>
+    drawingCard(name, drawingId && "/api/host/drawings/" + encodeURIComponent(drawingId), "Drawing by " + name, score + " / 100"),
+  );
+  if (!cards.length) cards.push(element("p", "No drawings were submitted for this round.", "empty-state"));
+  grid.replaceChildren(template, ...cards);
 }
 
 let podiumKey;
@@ -391,12 +399,12 @@ function applyState(result) {
   const shown = state.gallery ?? state.current;
   const roundNumber = state.gallery?.round_number ?? state.round_number;
   const image = byId("projection-image");
-  image.hidden = !shown;
+  image.hidden = !shown || Boolean(state.gallery);
   byId("projection-title").textContent = shown?.name || "Current round";
   byId("projection-note").textContent = shown
     ? "Round " + roundNumber + " of " + state.round_count
     : "The template appears when a round starts.";
-  if (shown && image.getAttribute("src") !== templateUrl(shown.filename)) {
+  if (!image.hidden && image.getAttribute("src") !== templateUrl(shown.filename)) {
     image.src = templateUrl(shown.filename);
     image.alt = shown.name;
   }

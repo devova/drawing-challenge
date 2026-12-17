@@ -1,4 +1,4 @@
-import { api, byId, element, message, podium, templateUrl } from "./common.js";
+import { api, byId, element, message, podium, templateUrl } from "./common.js?v=2";
 import { drawingFeatures, loadScoring, similarity, unpackFeatures } from "./scoring.js";
 
 const form = byId("join-form");
@@ -29,6 +29,9 @@ let retryAt = 0;
 let restoring = false;
 let joinReady = false;
 let loadingTools = false;
+let savedDraft = sessionStorage.getItem(draftKey) ?? "";
+let submittedRoundId = null;
+let submittedImageUrl;
 
 form.hidden = Boolean(key);
 
@@ -94,6 +97,52 @@ form.onsubmit = async (event) => {
   }
 };
 
+async function showSubmittedDrawing(result) {
+  const preview = byId("submitted-preview");
+  const finished = result?.phase === "finished";
+  const container = byId(finished ? "player-finished" : "waiting");
+  if (preview.parentElement !== container) {
+    if (finished) container.append(preview);
+    else byId("waiting-title").after(preview);
+  }
+  byId("submitted-caption").hidden = !finished;
+
+  const roundId = result?.player.score != null ? result.current?.id ?? null : null;
+  if (roundId === submittedRoundId) return;
+  submittedRoundId = roundId;
+  const image = byId("submitted-drawing");
+  preview.hidden = true;
+  image.removeAttribute("src");
+  if (submittedImageUrl) {
+    URL.revokeObjectURL(submittedImageUrl);
+    submittedImageUrl = undefined;
+  }
+  if (!roundId) return;
+
+  const draft = readDraft(roundId);
+  if (draft) {
+    image.src = draft;
+    preview.hidden = false;
+    return;
+  }
+
+  const drawingId = result.player.drawing_id;
+  if (!drawingId) {
+    submittedRoundId = null;
+    return;
+  }
+  try {
+    const blob = await api("/api/player/drawings/" + encodeURIComponent(drawingId), { key, asBlob: true });
+    if (submittedRoundId !== roundId) return;
+    submittedImageUrl = URL.createObjectURL(blob);
+    image.src = submittedImageUrl;
+    preview.hidden = false;
+  } catch {
+    // Retry from the next state poll while the submission stays confirmed.
+    if (submittedRoundId === roundId) submittedRoundId = null;
+  }
+}
+
 function adopt(result) {
   if (state && result.now < state.now) return;
   state = result;
@@ -106,9 +155,8 @@ function adopt(result) {
     byId("preview-image").src = templateUrl(result.current.filename);
     byId("preview-image").alt = result.current.name;
   }
-  if (result.player.score !== null || result.phase === "lobby") {
-    sessionStorage.removeItem(draftKey);
-  }
+  if (result.phase === "lobby") clearDraft();
+  showSubmittedDrawing(result);
   paint();
 }
 
@@ -130,10 +178,13 @@ function startRound(current) {
   overlay.classList.remove("fading");
   overlay.hidden = true;
   byId("live-score").textContent = "";
-  const draft = sessionStorage.getItem(draftKey);
-  if (!draft?.startsWith(current.id + "|")) return;
+  const draft = readDraft(current.id);
+  if (!draft) {
+    clearDraft();
+    return;
+  }
   const image = new Image();
-  image.src = draft.slice(current.id.length + 1);
+  image.src = draft;
   restoring = true;
   image.decode().then(() => {
     if (round?.id === current.id) context.drawImage(image, 0, 0);
@@ -219,8 +270,9 @@ async function poll() {
     } catch (error) {
       if (error.status === 401) {
         key = state = null;
+        showSubmittedDrawing(null);
         sessionStorage.removeItem(storageKey);
-        sessionStorage.removeItem(draftKey);
+        clearDraft();
         byId("player-identity").textContent = "";
         for (const id of ["waiting", "drawing-room", "player-finished"]) byId(id).hidden = true;
         form.hidden = false;
@@ -242,7 +294,9 @@ async function submit() {
     pendingScore ??= similarity(drawingFeatures(cv, canvas), reference);
     submitButton.disabled = true;
     submitButton.textContent = "Submitting…";
-    const drawing = canvas.toDataURL("image/png").split(",", 2)[1];
+    const snapshot = canvas.toDataURL("image/png");
+    cacheDraft(id, snapshot);
+    const drawing = snapshot.split(",", 2)[1];
     const data = { round_id: id, score: pendingScore, drawing };
     adopt(await api("/api/submit", { method: "POST", data, key }));
   } catch (error) {
@@ -310,14 +364,31 @@ canvas.onpointermove = (event) => {
   const points = event.getCoalescedEvents?.();
   for (const sample of points?.length ? points : [event]) mark(position(sample));
 };
-function saveDraft() {
-  if (!round || state?.player.score !== null || drawingRoom.hidden || restoring) return;
+function readDraft(id) {
+  const prefix = id + "|";
+  return savedDraft.startsWith(prefix) ? savedDraft.slice(prefix.length) : "";
+}
+
+function cacheDraft(id, snapshot) {
+  savedDraft = id + "|" + snapshot;
   try {
-    sessionStorage.setItem(draftKey, round.id + "|" + canvas.toDataURL());
+    sessionStorage.setItem(draftKey, savedDraft);
   } catch {
-    // The canvas remains playable if browser storage is full.
+    // The current page still has the drawing if browser storage is full.
   }
 }
+
+function clearDraft() {
+  if (!savedDraft) return;
+  savedDraft = "";
+  sessionStorage.removeItem(draftKey);
+}
+
+function saveDraft() {
+  if (!round || state?.player.score !== null || drawingRoom.hidden || restoring) return;
+  cacheDraft(round.id, canvas.toDataURL());
+}
+
 function release(event) {
   if (pointer !== event.pointerId) return;
   pointer = null;

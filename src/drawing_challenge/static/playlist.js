@@ -8,10 +8,26 @@ const tracks = [
 
 const audio = byId("playlist-audio");
 const play = byId("playlist-play");
+const volume = byId("playlist-volume");
 const status = byId("playlist-status");
+const AudioContext = window.AudioContext ?? window.webkitAudioContext;
 let index = 0;
+let volumeGain;
 
 function playTrack() {
+  if (AudioContext && !volumeGain) {
+    const context = new AudioContext();
+    const gain = context.createGain();
+    context.createMediaElementSource(audio).connect(gain);
+    gain.connect(context.destination);
+    volumeGain = gain;
+    audio.volume = 1;
+    updateVolume();
+  }
+  const context = volumeGain?.context;
+  if (context && context.state !== "running") {
+    context.resume().catch(() => message(status, "Press Play to continue."));
+  }
   audio.play().catch((error) => {
     if (error.name !== "AbortError") message(status, "Press Play to continue.");
   });
@@ -51,5 +67,15 @@ audio.onended = () => {
 };
 audio.onerror = () => message(status, "This audio file couldn’t be played.");
 
-audio.volume = 0.5;
+function updateVolume() {
+  const level = volume.valueAsNumber / 100;
+  if (volumeGain) volumeGain.gain.value = level;
+  else audio.volume = level;
+  const percent = volume.value + "%";
+  volume.setAttribute("aria-valuetext", percent);
+  volume.style.setProperty("--volume-position", percent);
+}
+
+volume.oninput = updateVolume;
+updateVolume();
 selectTrack(0);

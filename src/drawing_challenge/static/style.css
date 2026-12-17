@@ -149,6 +149,29 @@ a { color: inherit; }
 }
 .playlist-button:hover { border-color: var(--gold); }
 #playlist-play { color: var(--gold); }
+.playlist-volume {
+  --volume-position: 20%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 73px;
+  height: 28px;
+  margin: 0;
+  background: linear-gradient(to right, var(--gold) var(--volume-position), #fff7e64d var(--volume-position)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+.playlist-volume::-webkit-slider-runnable-track { height: 4px; background: transparent; }
+.playlist-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.playlist-volume::-moz-range-track { height: 4px; background: transparent; }
+.playlist-volume::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--gold); }
 #playlist-status { flex-basis: 100%; color: #f1d39a; font-size: .77rem; }
 .hero-ornament {
   position: absolute;
@@ -446,7 +469,11 @@ a { color: inherit; }
   margin-top: 10px;
 }
 .drawings-grid > .empty-state { grid-column: 1 / -1; margin: 0; }
+.gallery-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.gallery-actions .notice { margin: 0 auto 0 0; }
 .drawing-card { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.template-card { border-color: #9db59f; }
+.template-card .drawing-caption { background: #eef2e8; }
 .drawing-preview { display: grid; place-items: center; aspect-ratio: 1; background: white; }
 .drawing-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .drawing-preview p { padding: 8px; text-align: center; color: var(--muted); font-size: .78rem; }
@@ -479,8 +506,6 @@ a { color: inherit; }
   }
   .template-panel > img { grid-area: 1 / 2; width: 100%; margin: 0; }
 }
-
-.template-panel:has(> .round-gallery:not([hidden])) > img { width: min(100%, 200px); justify-self: center; }
 
 .player-body { background: radial-gradient(circle, #294c3520 1px, transparent 1.3px) 0 0 / 24px 24px, var(--paper); }
 .player-body .topbar-inner { max-width: 600px; min-height: 55px; padding: 0 14px; justify-content: space-between; }
@@ -528,6 +553,17 @@ a { color: inherit; }
   background: #e7eee1;
   color: var(--pine);
   font-size: 2rem;
+}
+.submitted-preview { width: min(100%, 210px); margin: 12px auto 0; }
+.submitted-preview figcaption { margin-top: 5px; color: var(--muted); font-size: .8rem; }
+.submitted-drawing {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
 }
 .waiting p, .total-label { margin-top: 8px; color: var(--muted); font-size: .87rem; }
 .score-card { display: inline-block; margin-top: 15px; padding: 6px 14px; border-radius: 8px; background: #e7eee1; }

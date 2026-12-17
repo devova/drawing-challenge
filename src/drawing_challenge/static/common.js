@@ -8,7 +8,7 @@ export function element(tag, text = "", className = "") {
   return node;
 }
 
-export async function api(path, { method = "GET", data, key, body } = {}) {
+export async function api(path, { method = "GET", data, key, body, asBlob = false } = {}) {
   const headers = {};
   if (key) headers["X-Player-Key"] = key;
   if (data !== undefined) {
@@ -22,7 +22,7 @@ export async function api(path, { method = "GET", data, key, body } = {}) {
       status: response.status,
     });
   }
-  return response.json();
+  return asBlob ? response.blob() : response.json();
 }
 
 export function message(node, text, isError = false) {
