@@ -10,7 +10,7 @@ With Python 3.14 and [uv](https://docs.astral.sh/uv/), run:
 uv run drawing-challenge --tunnel
 ```
 
-Open the **Host** URL printed in your terminal. Display the QR code in **Join & rules** so players can join on their phones. Keep the host URL private. **Start the game** starts the first round, and **Start next round** advances once the previous timer and submission window have closed. **Finish game** opens the podium using scores from completed rounds. You can finish early after at least one round has closed. The Current template tab retains the current template on the host screen.
+Open the **Host** URL printed in your terminal. Display the QR code in **Join & rules** so players can join on their phones. Keep the host URL private. **Start the game** starts the first round, and **Start next round** advances once the previous timer and submission window have closed. **Finish game** opens the podium using scores from completed rounds. You can finish early after at least one round has closed. On the host screen, **Current round** shows the template and reveals a grid of submitted drawings and scores after the round closes.
 
 Public play uses the [anomalyco OpenTunnel CLI](https://github.com/anomalyco/opentunnel). The app asks it for a route to the local game port and uses the returned HTTPS URL in the QR code. For local play, omit `--tunnel` and open the printed Players URL in a separate tab. Use `--port` to change the default port of 8000. OpenTunnel keeps the route after the game exits. Remove the route with `opentunnel route remove` using the route name from `opentunnel route list` if you no longer need it.
 

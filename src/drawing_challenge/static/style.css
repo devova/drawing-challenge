@@ -438,7 +438,23 @@ a { color: inherit; }
 .rules li p { color: var(--muted); font-size: .88rem; }
 .projection-timer { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .85rem; }
 .projection-timer .countdown { min-width: 4ch; font-size: clamp(1.25rem, 3vw, 2rem); }
-.template-panel img { display: block; width: min(100%, 62vh, 500px); margin: 8px auto 0; border-radius: 13px; border: 1px solid var(--line); }
+.round-gallery { grid-column: 1 / -1; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.drawings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.drawings-grid > .empty-state { grid-column: 1 / -1; margin: 0; }
+.drawing-card { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.drawing-preview { display: grid; place-items: center; aspect-ratio: 1; background: white; }
+.drawing-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.drawing-preview p { padding: 8px; text-align: center; color: var(--muted); font-size: .78rem; }
+.drawing-caption { display: flex; justify-content: space-between; align-items: start; gap: 4px; padding: 7px; border-top: 1px solid var(--line); }
+.drawing-caption strong { overflow-wrap: anywhere; font-size: .82rem; }
+.drawing-caption .score-pill { flex-shrink: 0; margin: 0; }
+
+.template-panel > img { display: block; width: min(100%, 62vh, 500px); margin: 8px auto 0; border-radius: 13px; border: 1px solid var(--line); }
 
 @media (min-width: 700px) {
   .template-panel:has(> img:not([hidden])) {
@@ -461,8 +477,10 @@ a { color: inherit; }
     flex-wrap: wrap;
     margin-left: 12px;
   }
-  .template-panel img { grid-area: 1 / 2; width: 100%; margin: 0; }
+  .template-panel > img { grid-area: 1 / 2; width: 100%; margin: 0; }
 }
+
+.template-panel:has(> .round-gallery:not([hidden])) > img { width: min(100%, 200px); justify-self: center; }
 
 .player-body { background: radial-gradient(circle, #294c3520 1px, transparent 1.3px) 0 0 / 24px 24px, var(--paper); }
 .player-body .topbar-inner { max-width: 600px; min-height: 55px; padding: 0 14px; justify-content: space-between; }

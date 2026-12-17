@@ -38,7 +38,7 @@
         <button id="tab-rounds" type="button" role="tab" aria-controls="rounds" aria-selected="false" tabindex="-1"><span aria-hidden="true">☷</span> Rounds</button>
         <button id="tab-leaderboard" type="button" role="tab" aria-controls="leaderboard" aria-selected="false" tabindex="-1"><span aria-hidden="true">▥</span> Leaderboard</button>
         <button id="tab-winners" type="button" role="tab" aria-controls="winners" aria-selected="false" tabindex="-1"><span aria-hidden="true">♕</span> Winners</button>
-        <button id="tab-template" type="button" role="tab" aria-controls="template" aria-selected="false" tabindex="-1"><span aria-hidden="true">◈</span> Current template</button>
+        <button id="tab-template" type="button" role="tab" aria-controls="template" aria-selected="false" tabindex="-1"><span aria-hidden="true">◈</span> Current round</button>
       </nav>
       <span class="presence" id="presence"><span class="dot" aria-hidden="true"></span><span id="connected">0 connected</span></span>
     </div>
@@ -116,13 +116,17 @@
 
     <section id="template" class="panel standalone template-panel" role="tabpanel" aria-labelledby="tab-template" hidden>
       <header class="panel-heading">
-        <div><h2 id="projection-title">Current template</h2><p id="projection-note">The template appears when a round starts.</p></div>
+        <div><h2 id="projection-title">Current round</h2><p id="projection-note">The template appears when a round starts.</p></div>
         <div class="projection-timer" id="projection-timer" hidden>
           <span id="projection-clock-label"></span>
           <span class="countdown" id="projection-clock" role="timer" aria-labelledby="projection-clock-label"></span>
         </div>
       </header>
       <img id="projection-image" alt="" hidden>
+      <section id="round-gallery" class="round-gallery" aria-labelledby="gallery-title" hidden>
+        <h3 id="gallery-title">Round drawings</h3>
+        <div id="round-drawings" class="drawings-grid"></div>
+      </section>
     </section>
   </main>
 </body>

@@ -329,6 +329,42 @@ function updateRankings() {
   container.replaceChildren(table);
 }
 
+function updateGallery(gallery) {
+  const panel = byId("round-gallery");
+  const grid = byId("round-drawings");
+  panel.hidden = !gallery;
+  const snapshot = JSON.stringify(gallery ?? null);
+  if (grid.dataset.gallery === snapshot) return;
+  grid.dataset.gallery = snapshot;
+  if (!gallery) {
+    grid.replaceChildren();
+    return;
+  }
+  if (!gallery.entries.length) {
+    grid.replaceChildren(element("p", "No drawings were submitted for this round.", "empty-state"));
+    return;
+  }
+  const cards = gallery.entries.map(({ name, score, drawing_id: drawingId }) => {
+    const card = element("article", "", "drawing-card");
+    const preview = element("div", "", "drawing-preview");
+    if (drawingId) {
+      const image = element("img");
+      image.src = "/api/host/drawings/" + encodeURIComponent(drawingId);
+      image.alt = "Drawing by " + name;
+      image.loading = "lazy";
+      image.decoding = "async";
+      preview.append(image);
+    } else {
+      preview.append(element("p", "Drawing unavailable"));
+    }
+    const caption = element("div", "", "drawing-caption");
+    caption.append(element("strong", name), element("span", score + " / 100", "score-pill"));
+    card.append(preview, caption);
+    return card;
+  });
+  grid.replaceChildren(...cards);
+}
+
 let podiumKey;
 function applyState(result) {
   if (state && result.now < state.now) return;
@@ -352,16 +388,19 @@ function applyState(result) {
   }
   if (justFinished) celebrateWinners();
 
+  const shown = state.gallery ?? state.current;
+  const roundNumber = state.gallery?.round_number ?? state.round_number;
   const image = byId("projection-image");
-  image.hidden = !state.current;
-  byId("projection-title").textContent = state.current?.name || "Current template";
-  byId("projection-note").textContent = state.current
-    ? "Round " + state.round_number + " of " + state.round_count
+  image.hidden = !shown;
+  byId("projection-title").textContent = shown?.name || "Current round";
+  byId("projection-note").textContent = shown
+    ? "Round " + roundNumber + " of " + state.round_count
     : "The template appears when a round starts.";
-  if (state.current && image.getAttribute("src") !== templateUrl(state.current.filename)) {
-    image.src = templateUrl(state.current.filename);
-    image.alt = state.current.name;
+  if (shown && image.getAttribute("src") !== templateUrl(shown.filename)) {
+    image.src = templateUrl(shown.filename);
+    image.alt = shown.name;
   }
+  updateGallery(state.gallery);
   paintClock();
 }
 

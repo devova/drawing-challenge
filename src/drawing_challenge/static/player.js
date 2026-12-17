@@ -242,7 +242,9 @@ async function submit() {
     pendingScore ??= similarity(drawingFeatures(cv, canvas), reference);
     submitButton.disabled = true;
     submitButton.textContent = "Submitting…";
-    adopt(await api("/api/submit", { method: "POST", data: { round_id: id, score: pendingScore }, key }));
+    const drawing = canvas.toDataURL("image/png").split(",", 2)[1];
+    const data = { round_id: id, score: pendingScore, drawing };
+    adopt(await api("/api/submit", { method: "POST", data, key }));
   } catch (error) {
     if (state?.current?.id === id && state.player.score === null) {
       retryAt = performance.now() + 500;

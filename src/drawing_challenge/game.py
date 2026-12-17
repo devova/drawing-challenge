@@ -13,7 +13,7 @@ import qrcode
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from PIL import Image, UnidentifiedImageError
+from PIL import Image
 from pydantic import BaseModel, Field, StrictInt, StringConstraints, field_validator
 
 STATIC = Path(__file__).parent / "static"
@@ -23,11 +23,21 @@ AVATARS = dict(zip("🎅 🤶 🦌 ⛄ 🎄 🧝 🐧 🦊 🍪 🎁 🔔 🧦".
 ], strict=True))
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=24)]
 FEATURE_BYTES = 64 * 64
-MAX_UPLOAD = 1024 * 1024
+MAX_IMAGE_BYTES = 1024 * 1024
 
 
 def now_ms() -> int:
     return time.monotonic_ns() // 1_000_000
+
+
+def validate_board_png(data: bytes | bytearray, label: str) -> None:
+    try:
+        with Image.open(io.BytesIO(data), formats=["PNG"]) as image:
+            if image.size != (512, 512) or getattr(image, "is_animated", False):
+                raise ValueError("Expected one 512 × 512 image")
+            image.verify()
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
+        raise HTTPException(422, f"{label} must be a valid 512 × 512 PNG.") from error
 
 
 class Features(BaseModel):
@@ -66,12 +76,14 @@ class Join(BaseModel):
 class Submission(BaseModel):
     round_id: str = Field(max_length=40)
     score: StrictInt = Field(ge=0, le=100)
+    drawing: str | None = Field(default=None, max_length=4 * ((MAX_IMAGE_BYTES + 2) // 3))
 
 
 class Game:
     def __init__(self, rounds: list[Round]):
         self.rounds = rounds
         self.players = {}
+        self.drawings: dict[int, dict[str, tuple[str, bytes]]] = {}
         self.index = -1
         self.round_id = ""
         self.final_round_count: int | None = None
@@ -92,6 +104,8 @@ class Game:
 
     def advance(self, now: int) -> None:
         self.index += 1
+        # Keep the previous round for the gallery if the host ends the game early.
+        self.drawings.pop(self.index - 2, None)
         self.round_id = secrets.token_hex(12)
         self.preview_start = now + 1_500
         self.preview_end = self.preview_start + 5_000
@@ -108,10 +122,31 @@ class Game:
         if completed == 0 or self.phase(now) == "finished":
             return False
         if completed == self.index:
+            self.drawings.pop(self.index, None)
             for player in self.players.values():
                 player["scores"].pop(self.index, None)
         self.final_round_count = completed
         return True
+
+    def gallery_round(self, now: int) -> int | None:
+        if self.phase(now) not in {"between", "finished"}:
+            return None
+        return self.completed_rounds(now) - 1
+
+    def gallery(self, now: int) -> dict | None:
+        index = self.gallery_round(now)
+        if index is None:
+            return None
+        round_spec = self.rounds[index]
+        pictures = self.drawings.get(index, {})
+        entries = [
+            {"name": player["name"], "score": player["scores"][index],
+             "drawing_id": pictures[player["name"]][0] if player["name"] in pictures else None}
+            for player in self.players.values() if index in player["scores"]
+        ]
+        entries.sort(key=lambda entry: -entry["score"])
+        return {"round_number": index + 1, "name": round_spec.name,
+                "filename": round_spec.filename, "entries": entries}
 
     def rankings(self, now: int) -> list[dict]:
         rows = [
@@ -140,6 +175,7 @@ class Game:
         if host or phase == "finished":
             state["rankings"] = self.rankings(now)
         if host:
+            state["gallery"] = self.gallery(now)
             state["submitted"] = sum(self.index in p["scores"] for p in self.players.values())
         if player is not None:
             state["player"] = {
@@ -240,6 +276,15 @@ def create_app(data_dir: Path, origin: str, public: bool = False) -> FastAPI:
         if game.index not in player["scores"]:
             if game.phase(now) not in {"drawing", "scoring"}:
                 raise HTTPException(409, "The round is closed for submissions.")
+            if payload.drawing is not None:
+                try:
+                    drawing = base64.b64decode(payload.drawing, validate=True)
+                except (ValueError, binascii.Error) as error:
+                    raise HTTPException(422, "Invalid drawing image.") from error
+                if len(drawing) > MAX_IMAGE_BYTES:
+                    raise HTTPException(413, "Drawing must be under 1 MB.")
+                validate_board_png(drawing, "Drawing")
+                game.drawings.setdefault(game.index, {})[player["name"]] = (secrets.token_hex(12), drawing)
             player["scores"][game.index] = payload.score
         return game.snapshot(now, player=player)
 
@@ -248,6 +293,15 @@ def create_app(data_dir: Path, origin: str, public: bool = False) -> FastAPI:
     @app.get("/api/host", dependencies=host_only)
     async def host_state():
         return game.snapshot(now_ms(), host=True)
+
+    @app.get("/api/host/drawings/{drawing_id}", dependencies=host_only)
+    async def round_drawing(drawing_id: str):
+        index = game.gallery_round(now_ms())
+        if index is not None:
+            for image_id, data in game.drawings.get(index, {}).values():
+                if image_id == drawing_id:
+                    return Response(data, media_type="image/png", headers={"X-Content-Type-Options": "nosniff"})
+        raise HTTPException(404, "Drawing not found.")
 
     @app.get("/api/host/settings", dependencies=host_only)
     async def settings():
@@ -263,16 +317,10 @@ def create_app(data_dir: Path, origin: str, public: bool = False) -> FastAPI:
     async def upload(request: Request):
         data = bytearray()
         async for chunk in request.stream():
-            if len(data) + len(chunk) > MAX_UPLOAD:
+            if len(data) + len(chunk) > MAX_IMAGE_BYTES:
                 raise HTTPException(413, "Template must be under 1 MB after conversion.")
             data.extend(chunk)
-        try:
-            with Image.open(io.BytesIO(data), formats=["PNG"]) as image:
-                if image.size != (512, 512) or getattr(image, "is_animated", False):
-                    raise ValueError("Expected one 512 × 512 image")
-                image.verify()
-        except (UnidentifiedImageError, OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
-            raise HTTPException(422, "Template must be a valid 512 × 512 PNG.") from error
+        validate_board_png(data, "Template")
         filename = f"custom-{hashlib.sha256(data).hexdigest()}.png"
         uploads.mkdir(parents=True, exist_ok=True)
         destination = uploads / filename
@@ -314,6 +362,7 @@ def create_app(data_dir: Path, origin: str, public: bool = False) -> FastAPI:
                 raise HTTPException(409, "Finish the game after at least one round has closed.")
         elif action == "reset" and phase == "finished":
             game.index = -1
+            game.drawings.clear()
             game.final_round_count = None
             game.round_id = ""
             game.players = {

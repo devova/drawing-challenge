@@ -43,11 +43,14 @@ class GameRoundTest(TestCase):
                 game.advance(1_000)
                 self.assertFalse(game.finish(game.draw_end))
                 player["scores"][0] = 65
+                game.drawings[0] = {"Holly": ("first", b"first drawing")}
+                self.assertIsNone(game.snapshot(game.close_at - 1, host=True)["gallery"])
                 now = game.close_at
                 if finish_during_round:
                     game.advance(now)
                     now = game.draw_end
                     player["scores"][1] = 90
+                    game.drawings[1] = {"Holly": ("unfinished", b"unfinished drawing")}
 
                 self.assertTrue(game.finish(now))
                 final = game.snapshot(now, host=True, player=player)
@@ -55,4 +58,9 @@ class GameRoundTest(TestCase):
                 self.assertEqual(final["completed_rounds"], 1)
                 self.assertEqual(final["rankings"][0]["scores"], {0: 65})
                 self.assertEqual(final["player"]["total"], 65)
+                self.assertEqual(final["gallery"]["round_number"], 1)
+                self.assertEqual(final["gallery"]["entries"], [
+                    {"name": "Holly", "score": 65, "drawing_id": "first"},
+                ])
+                self.assertNotIn("gallery", game.snapshot(now, player=player))
                 self.assertFalse(game.finish(now))
