@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#153a30">
   <title>Christmas Drawing Challenge · Play</title>
   <link rel="icon" href="/static/templates/tree.png">
-  <link rel="stylesheet" href="/static/style.css?v=5">
-  <script type="module" src="/static/player.js?v=3"></script>
+  <link rel="stylesheet" href="/static/style.css?v=7">
+  <script type="module" src="/static/player.js?v=6"></script>
 </head>
 <body class="player-body">
   <header class="topbar">
@@ -41,11 +41,12 @@
       <h1 id="waiting-title">You’re in!</h1>
       <figure id="submitted-preview" class="submitted-preview" hidden>
         <img id="submitted-drawing" class="submitted-drawing" alt="Your submitted drawing">
-        <figcaption id="submitted-caption" hidden>Your submitted drawing</figcaption>
       </figure>
       <p id="waiting-description">Waiting for the host to start the game.</p>
       <strong class="score-card" id="round-result" hidden></strong>
       <p class="total-label" id="player-total"></p>
+      <button type="button" class="button secondary" id="poke-host" aria-controls="poke-reply" hidden>Poke the host</button>
+      <p id="poke-reply" role="status" hidden></p>
     </section>
 
     <section class="drawing-room" id="drawing-room" aria-label="Drawing round" hidden>

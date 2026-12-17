@@ -556,7 +556,6 @@ a { color: inherit; }
   font-size: 2rem;
 }
 .submitted-preview { width: min(100%, 210px); margin: 12px auto 0; }
-.submitted-preview figcaption { margin-top: 5px; color: var(--muted); font-size: .8rem; }
 .submitted-drawing {
   display: block;
   width: 100%;
@@ -567,6 +566,7 @@ a { color: inherit; }
   background: white;
 }
 .waiting p, .total-label { margin-top: 8px; color: var(--muted); font-size: .87rem; }
+.waiting #poke-host { display: flex; margin: 12px auto 0; }
 .score-card { display: inline-block; margin-top: 15px; padding: 6px 14px; border-radius: 8px; background: #e7eee1; }
 .drawing-room { max-width: min(100%, 500px, max(260px, calc(100dvh - 199px))); margin: auto; }
 .drawing-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }

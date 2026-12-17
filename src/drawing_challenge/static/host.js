@@ -22,7 +22,7 @@ function selectTab(tab) {
     byId(button.getAttribute("aria-controls")).hidden = !selected;
   }
   placeJoinPanel();
-  if (tab.id === "tab-winners") celebrateWinners();
+  if (tab.id === "tab-winners") revealWinners();
 }
 
 function placeJoinPanel() {
@@ -33,6 +33,17 @@ function placeJoinPanel() {
   if (panel.parentElement === destination) return;
   destination.prepend(panel);
 }
+
+function revealWinners() {
+  if (state?.phase !== "finished" || busy) return;
+  celebrateWinners();
+  if (state.winners_revealed !== false) return;
+  action(async () => {
+    applyState(await api("/api/host/action/reveal", { method: "POST" }));
+  }, "reveal-message");
+}
+
+byId("reveal-winners").onclick = revealWinners;
 
 function celebrateWinners() {
   const panel = byId("winners");
@@ -234,6 +245,12 @@ function updateControls() {
   }
   byId("reset-game").hidden = phase !== "finished";
   byId("reset-game").disabled = busy;
+  const revealButton = byId("reveal-winners");
+  revealButton.hidden = phase !== "finished" || state.winners_revealed !== false;
+  revealButton.disabled = busy;
+  byId("winners-note").textContent = phase !== "finished" || state.winners_revealed === undefined
+    ? "The three highest totals take the podium."
+    : state.winners_revealed ? "Players can now see the winners." : "Players are waiting for the reveal.";
 }
 
 async function saveRounds() {
@@ -308,8 +325,8 @@ for (const [id, control, errorId = "action-message"] of [
     }
     if (control === "start") await saveRounds();
     applyState(await api("/api/host/action/" + control, { method: "POST" }));
-    if (startsRound || control === "finish") {
-      const tab = byId(startsRound ? "tab-template" : "tab-winners");
+    if (startsRound) {
+      const tab = byId("tab-template");
       selectTab(tab);
       tab.focus();
     }
@@ -388,7 +405,6 @@ function updateGallery(gallery) {
 let podiumKey;
 function applyState(result) {
   if (state && result.now < state.now) return;
-  const justFinished = result.phase === "finished" && state?.phase !== "finished";
   state = result;
   placeJoinPanel();
   gameClock = state.now - performance.now();
@@ -406,7 +422,6 @@ function applyState(result) {
     podiumKey = nextPodiumKey;
     podium(byId("host-podium"), winners, podiumRounds);
   }
-  if (justFinished) celebrateWinners();
 
   const shown = state.gallery ?? state.current;
   const roundNumber = state.gallery?.round_number ?? state.round_number;
@@ -463,7 +478,7 @@ function paintClock() {
     lobby: ["Ready to play?", "Invite players and start when everyone has joined."],
     scoring: ["Time’s up", "Collecting the final scores."],
     between: ["Round complete", state.submitted + " drawings scored. Start the next round when ready."],
-    finished: ["That’s a wrap!", "The final scores are in. Open Winners to see the podium."],
+    finished: ["That’s a wrap!", "The final scores are in. Open Winners to reveal the podium to players."],
   };
   [title.textContent, description.textContent] = details[scoring ? "scoring" : state.phase];
 }

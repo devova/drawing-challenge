@@ -11,6 +11,15 @@ const storageKey = "merry-sketch-player";
 const draftKey = "merry-sketch-draft";
 const notices = byId("player-message");
 const liveScoreText = byId("live-score");
+const pokeButton = byId("poke-host");
+const pokeReply = byId("poke-reply");
+const pokeMessages = [
+  "Are you crazy?",
+  "The host is busy.",
+  "You’d better listen to the presenter.",
+  "Give the host a moment.",
+  "Save that energy for the next drawing.",
+];
 const tools = [byId("pencil"), byId("eraser")];
 
 let key = sessionStorage.getItem(storageKey);
@@ -36,6 +45,10 @@ let submittedRoundId = null;
 let submittedImageUrl;
 
 form.hidden = Boolean(key);
+pokeButton.onclick = () => {
+  const choices = pokeMessages.filter((reply) => reply !== pokeReply.textContent);
+  message(pokeReply, choices[Math.floor(Math.random() * choices.length)]);
+};
 
 async function prepareScoring() {
   if (loadingTools || cv) return;
@@ -99,17 +112,14 @@ form.onsubmit = async (event) => {
   }
 };
 
+function winnersVisible(result) {
+  return result?.phase === "finished" && Array.isArray(result.rankings);
+}
+
 async function showSubmittedDrawing(result) {
   const preview = byId("submitted-preview");
-  const finished = result?.phase === "finished";
-  const container = byId(finished ? "player-finished" : "waiting");
-  if (preview.parentElement !== container) {
-    if (finished) container.append(preview);
-    else byId("waiting-title").after(preview);
-  }
-  byId("submitted-caption").hidden = !finished;
-
-  const roundId = result?.player.score != null ? result.current?.id ?? null : null;
+  const showDrawing = result?.player.score != null && result.phase !== "between" && !winnersVisible(result);
+  const roundId = showDrawing ? result.current?.id ?? null : null;
   if (roundId === submittedRoundId) return;
   submittedRoundId = roundId;
   const image = byId("submitted-drawing");
@@ -215,13 +225,15 @@ function paint() {
   if (!key || !state) return;
   form.hidden = true;
   const { phase, current, player } = state;
-  const finished = phase === "finished";
+  const showWinners = winnersVisible(state);
   const active = ["preview", "drawing", "scoring"].includes(phase) && player.score === null;
   drawingRoom.hidden = !active;
-  byId("waiting").hidden = active || finished;
-  byId("player-finished").hidden = !finished;
+  byId("waiting").hidden = active || showWinners;
+  byId("player-finished").hidden = !showWinners;
+  pokeButton.hidden = phase !== "between";
+  if (pokeButton.hidden && !pokeReply.hidden) message(pokeReply, "");
 
-  if (finished) {
+  if (showWinners) {
     const final = byId("player-podium");
     const podiumRounds = state.completed_rounds ?? state.round_count;
     const snapshot = JSON.stringify([podiumRounds, state.rankings.map(({ name, total }) => [name, total])]);
@@ -256,10 +268,11 @@ function paint() {
     result.textContent = player.score === null ? "" : player.score + " / 100";
     byId("waiting-icon").textContent = player.score !== null ? "✓" : "❄";
     byId("waiting-title").textContent = player.score !== null
-      ? "Drawing submitted" : phase === "between" ? "Round complete" : "You’re in!";
+      ? "Drawing submitted" : phase === "finished" ? "Game complete" : phase === "between" ? "Round complete" : "You’re in!";
     byId("waiting-description").textContent = phase === "lobby"
       ? "Waiting for the host to start the game."
-      : phase === "between" ? "Waiting for the host to start the next round."
+      : phase === "finished" ? "Waiting for the host to reveal the winners."
+        : phase === "between" ? "Waiting for the host to start the next round."
         : "Waiting for the round to finish.";
     byId("player-total").textContent = phase === "lobby" ? "" : "Total score: " + player.total;
   }

@@ -7,7 +7,7 @@
   <title>Christmas Drawing Challenge · Host</title>
   <link rel="icon" href="/static/templates/tree.png">
   <link rel="stylesheet" href="/static/style.css?v=6">
-  <script type="module" src="/static/host.js?v=2"></script>
+  <script type="module" src="/static/host.js?v=3"></script>
   <script type="module" src="/static/playlist.js?v=3"></script>
 </head>
 <body class="host-body">
@@ -115,8 +115,12 @@
     </section>
 
     <section id="winners" class="panel standalone" role="tabpanel" aria-labelledby="tab-winners" hidden>
-      <header class="panel-heading"><div><h2>Winners</h2><p>The three highest totals take the podium.</p></div></header>
+      <header class="panel-heading">
+        <div><h2>Winners</h2><p id="winners-note">The three highest totals take the podium.</p></div>
+        <button type="button" class="button primary" id="reveal-winners" hidden>Reveal winners</button>
+      </header>
       <div id="host-podium"></div>
+      <p class="notice" role="status" id="reveal-message" hidden></p>
       <div class="winner-confetti" id="winner-confetti" aria-hidden="true"></div>
       <audio id="victory-sound" src="/static/sounds/victory.m4a" preload="auto" hidden></audio>
     </section>
