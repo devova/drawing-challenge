@@ -33,7 +33,7 @@ export function message(node, text, isError = false) {
 
 export function podium(node, rankings, count) {
   if (!rankings?.length) {
-    node.replaceChildren(element("p", "The podium opens after the final round.", "empty-state"));
+    node.replaceChildren(element("p", "The podium opens when the game ends.", "empty-state"));
     return;
   }
   const slots = element("div", "", "podium");

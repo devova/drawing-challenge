@@ -168,10 +168,11 @@ function paint() {
 
   if (finished) {
     const final = byId("player-podium");
-    const snapshot = JSON.stringify([state.round_count, state.rankings.map(({ name, total }) => [name, total])]);
+    const podiumRounds = state.completed_rounds ?? state.round_count;
+    const snapshot = JSON.stringify([podiumRounds, state.rankings.map(({ name, total }) => [name, total])]);
     if (final.dataset.snapshot !== snapshot) {
       final.dataset.snapshot = snapshot;
-      podium(final, state.rankings, state.round_count);
+      podium(final, state.rankings, podiumRounds);
       byId("final-total").textContent = "Your final score: " + player.total;
     }
   } else if (active) {

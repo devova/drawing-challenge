@@ -74,11 +74,14 @@ class Game:
         self.players = {}
         self.index = -1
         self.round_id = ""
+        self.final_round_count: int | None = None
         self.preview_start = self.preview_end = self.draw_end = self.close_at = 0
 
     def phase(self, now: int) -> str:
         if self.index == -1:
             return "lobby"
+        if self.final_round_count is not None:
+            return "finished"
         if now < self.preview_end:
             return "preview"
         if now < self.draw_end:
@@ -95,6 +98,21 @@ class Game:
         self.draw_end = self.preview_end + self.rounds[self.index].duration * 1_000
         self.close_at = self.draw_end + 3_000
 
+    def completed_rounds(self, now: int) -> int:
+        if self.final_round_count is not None:
+            return self.final_round_count
+        return max(0, self.index + int(now >= self.close_at))
+
+    def finish(self, now: int) -> bool:
+        completed = self.completed_rounds(now)
+        if completed == 0 or self.phase(now) == "finished":
+            return False
+        if completed == self.index:
+            for player in self.players.values():
+                player["scores"].pop(self.index, None)
+        self.final_round_count = completed
+        return True
+
     def rankings(self, now: int) -> list[dict]:
         rows = [
             {"name": p["name"], "avatar": p["avatar"], "scores": p["scores"],
@@ -109,7 +127,8 @@ class Game:
     def snapshot(self, now: int, *, host: bool = False, player: dict | None = None) -> dict:
         phase = self.phase(now)
         state = {"phase": phase, "now": now, "round_number": self.index + 1,
-                 "round_count": len(self.rounds), "current": None}
+                 "round_count": len(self.rounds), "completed_rounds": self.completed_rounds(now),
+                 "current": None}
         if self.index >= 0:
             current = self.rounds[self.index]
             state["current"] = {
@@ -290,8 +309,12 @@ def create_app(data_dir: Path, origin: str, public: bool = False) -> FastAPI:
             game.advance(now)
         elif action == "next" and phase == "between":
             game.advance(now)
+        elif action == "finish":
+            if phase != "finished" and not game.finish(now):
+                raise HTTPException(409, "Finish the game after at least one round has closed.")
         elif action == "reset" and phase == "finished":
             game.index = -1
+            game.final_round_count = None
             game.round_id = ""
             game.players = {
                 key: player for key, player in game.players.items() if now - player["seen"] < 10_000

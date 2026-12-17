@@ -21,6 +21,34 @@ function selectTab(tab) {
     button.tabIndex = selected ? 0 : -1;
     byId(button.getAttribute("aria-controls")).hidden = !selected;
   }
+  if (tab.id === "tab-winners") celebrateWinners();
+}
+
+function celebrateWinners() {
+  const panel = byId("winners");
+  if (panel.hidden || state?.phase !== "finished" || !state.rankings.length) return;
+
+  const sound = byId("victory-sound");
+  sound.currentTime = 0;
+  sound.play().catch(() => undefined);
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = byId("winner-confetti");
+  const drop = layer.clientHeight + 20 + "px";
+  const colors = ["#aa2e43", "#265746", "#dba94f", "#85af99", "#f0cca4"];
+  const pieces = Array.from({ length: 60 }, (_, index) => {
+    const piece = element("span");
+    piece.style.left = 4 + Math.random() * 92 + "%";
+    piece.style.backgroundColor = colors[index % colors.length];
+    piece.style.animationDelay = Math.random() * 0.6 + "s";
+    piece.style.animationDuration = 1.8 + Math.random() * 1.3 + "s";
+    piece.style.setProperty("--drift", Math.round(Math.random() * 180 - 90) + "px");
+    piece.style.setProperty("--drop", drop);
+    piece.style.setProperty("--spin", (index % 2 ? 540 : -540) + "deg");
+    piece.addEventListener("animationend", () => piece.remove(), { once: true });
+    return piece;
+  });
+  layer.replaceChildren(...pieces);
 }
 
 for (const tab of tabs) {
@@ -166,6 +194,19 @@ function updateControls() {
   byId("save-rounds").disabled = !editing || (!dirty && rounds.every((round) => round.features));
   byId("start-game").disabled = !editing || !state.rankings.some((player) => player.online);
   byId("next-round").disabled = busy || phase !== "between";
+  const showFinish = phase && phase !== "lobby" && phase !== "finished";
+  byId("finish-game").hidden = !showFinish;
+  const completed = state?.completed_rounds;
+  byId("finish-game").disabled = busy || !completed;
+  const finishNote = byId("finish-note");
+  finishNote.hidden = !showFinish;
+  if (showFinish) {
+    finishNote.textContent = completed === undefined
+      ? "An older server is running. Restart after this game to enable Finish game."
+      : completed === 0
+        ? "Finish game becomes available once the first round closes."
+        : "Only completed rounds count toward the final scores.";
+  }
   byId("reset-game").hidden = phase !== "finished";
   byId("reset-game").disabled = busy;
 }
@@ -229,10 +270,23 @@ async function action(task, errorId) {
 }
 
 byId("save-rounds").onclick = () => action(saveRounds, "save-message");
-for (const [id, control] of [["start-game", "start"], ["next-round", "next"], ["reset-game", "reset"]]) {
+for (const [id, control] of [
+  ["start-game", "start"], ["next-round", "next"], ["finish-game", "finish"], ["reset-game", "reset"],
+]) {
   byId(id).onclick = () => action(async () => {
+    const startsRound = control === "start" || control === "next";
+    if (startsRound) {
+      const sound = byId("round-start-sound");
+      sound.currentTime = 0;
+      sound.play().catch(() => undefined);
+    }
     if (control === "start") await saveRounds();
     applyState(await api("/api/host/action/" + control, { method: "POST" }));
+    if (startsRound || control === "finish") {
+      const tab = byId(startsRound ? "tab-template" : "tab-winners");
+      selectTab(tab);
+      tab.focus();
+    }
   }, "action-message");
 }
 
@@ -268,6 +322,7 @@ function updateRankings() {
 let podiumKey;
 function applyState(result) {
   if (state && result.now < state.now) return;
+  const justFinished = result.phase === "finished" && state?.phase !== "finished";
   state = result;
   gameClock = state.now - performance.now();
   const count = state.rankings.filter((player) => player.online).length;
@@ -278,11 +333,13 @@ function applyState(result) {
   updateRankings();
   updateControls();
   const winners = state.phase === "finished" ? state.rankings : null;
-  const nextPodiumKey = JSON.stringify(winners);
+  const podiumRounds = state.completed_rounds ?? state.round_count;
+  const nextPodiumKey = JSON.stringify([podiumRounds, winners]);
   if (nextPodiumKey !== podiumKey) {
     podiumKey = nextPodiumKey;
-    podium(byId("host-podium"), winners, state.round_count);
+    podium(byId("host-podium"), winners, podiumRounds);
   }
+  if (justFinished) celebrateWinners();
 
   const image = byId("projection-image");
   image.hidden = !state.current;
@@ -299,21 +356,38 @@ function applyState(result) {
 
 function paintClock() {
   if (!state) return;
-  const active = ["preview", "drawing"].includes(state.phase);
+  const time = gameClock + performance.now();
+  const current = state.current;
+  const roundRunning = ["preview", "drawing"].includes(state.phase);
+  const active = roundRunning && time < current.draw_end;
+  const scoring = state.phase === "scoring" || (roundRunning && !active);
   const track = byId("timer-track");
+  const timer = byId("projection-timer");
+  const clock = byId("projection-clock");
+  const clockLabel = byId("projection-clock-label");
   track.hidden = !active;
+  timer.hidden = !active && !scoring;
   const title = byId("control-title");
   const description = byId("control-description");
   if (active) {
-    const preview = state.phase === "preview";
-    const end = preview ? state.current.preview_end : state.current.draw_end;
-    const duration = preview ? 5 : state.current.duration;
-    const left = Math.max(0, (end - gameClock - performance.now()) / 1000);
-    title.textContent = preview && gameClock + performance.now() < state.current.preview_start
-      ? "Get ready" : Math.ceil(Math.min(left, duration)) + " seconds";
-    description.textContent = "Round " + state.round_number + " · " + state.current.name;
-    byId("timer-progress").style.width = Math.min(100, 100 * left / duration) + "%";
+    const ready = time >= current.preview_start;
+    const preview = time < current.preview_end;
+    const end = preview ? current.preview_end : current.draw_end;
+    const duration = preview ? 5 : current.duration;
+    const left = Math.min(duration, (end - time) / 1000);
+    const seconds = Math.ceil(left);
+    title.textContent = ready ? seconds + " seconds" : "Get ready";
+    description.textContent = "Round " + state.round_number + " · " + current.name;
+    byId("timer-progress").style.width = 100 * left / duration + "%";
+    clock.textContent = (ready ? seconds : Math.ceil((current.preview_start - time) / 1000)) + "s";
+    clockLabel.textContent = !ready ? "Round starts in" : preview ? "Template preview" : "Time to draw";
+    clock.classList.toggle("urgent", !preview && seconds <= 5);
     return;
+  }
+  if (scoring) {
+    clock.textContent = "0s";
+    clockLabel.textContent = "Time’s up";
+    clock.classList.add("urgent");
   }
   const details = {
     lobby: ["Ready to play?", "Invite players and start when everyone has joined."],
@@ -321,7 +395,7 @@ function paintClock() {
     between: ["Round complete", state.submitted + " drawings scored. Start the next round when ready."],
     finished: ["That’s a wrap!", "The final scores are in. Open Winners to see the podium."],
   };
-  [title.textContent, description.textContent] = details[state.phase];
+  [title.textContent, description.textContent] = details[scoring ? "scoring" : state.phase];
 }
 
 async function poll() {

@@ -4,6 +4,10 @@
     {"name": "Wrapped present", "duration": 30, "filename": "present.png"},
     {"name": "Snowman", "duration": 60, "filename": "snowman.png"},
     {"name": "Candy cane", "duration": 30, "filename": "candy-cane.png"},
-    {"name": "Christmas stocking", "duration": 60, "filename": "stocking.png"}
+    {"name": "Christmas stocking", "duration": 60, "filename": "stocking.png"},
+    {"name": "Letter F", "duration": 30, "filename": "letter-f.png"},
+    {"name": "Grinch", "duration": 60, "filename": "grinch.png"},
+    {"name": "Santa", "duration": 60, "filename": "santa.png"},
+    {"name": "Gingerbread boy", "duration": 30, "filename": "gingerbread-boy.png"}
   ]
 }

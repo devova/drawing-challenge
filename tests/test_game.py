@@ -20,7 +20,9 @@ class GameRoundTest(TestCase):
         self.assertEqual(game.phase(game.preview_end - 1), "preview")
         self.assertEqual(game.phase(game.preview_end), "drawing")
         self.assertEqual(game.phase(game.draw_end), "scoring")
+        self.assertEqual(game.snapshot(game.close_at - 1, host=True)["completed_rounds"], 0)
         self.assertEqual(game.phase(game.close_at), "between")
+        self.assertEqual(game.snapshot(game.close_at, host=True)["completed_rounds"], 1)
         self.assertIsNone(game.snapshot(game.preview_end)["current"]["filename"])
 
         game.advance(game.close_at)
@@ -28,3 +30,29 @@ class GameRoundTest(TestCase):
         self.assertEqual(final["phase"], "finished")
         self.assertEqual([(row["name"], row["total"]) for row in final["rankings"]],
                          [("Snow", 90), ("Holly", 67)])
+
+    def test_finish_uses_only_completed_rounds(self):
+        for finish_during_round in (False, True):
+            with self.subTest(finish_during_round=finish_during_round):
+                game = Game([
+                    Round(name="Tree", duration=30, filename="tree.png"),
+                    Round(name="Present", duration=30, filename="present.png"),
+                ])
+                player = {"name": "Holly", "avatar": "🎄", "scores": {}, "seen": 1_000}
+                game.players["holly"] = player
+                game.advance(1_000)
+                self.assertFalse(game.finish(game.draw_end))
+                player["scores"][0] = 65
+                now = game.close_at
+                if finish_during_round:
+                    game.advance(now)
+                    now = game.draw_end
+                    player["scores"][1] = 90
+
+                self.assertTrue(game.finish(now))
+                final = game.snapshot(now, host=True, player=player)
+                self.assertEqual(final["phase"], "finished")
+                self.assertEqual(final["completed_rounds"], 1)
+                self.assertEqual(final["rankings"][0]["scores"], {0: 65})
+                self.assertEqual(final["player"]["total"], 65)
+                self.assertFalse(game.finish(now))

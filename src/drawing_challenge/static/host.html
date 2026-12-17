@@ -10,13 +10,6 @@
   <script type="module" src="/static/host.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="/host"><span class="brand-mark" aria-hidden="true">❄</span>Christmas Drawing Challenge</a>
-      <span class="host-label">HOST CONSOLE</span>
-      <span class="presence" id="presence"><span class="dot"></span><span id="connected">0 connected</span></span>
-    </div>
-  </header>
   <main class="host-shell">
     <header class="hero">
       <div>
@@ -25,13 +18,16 @@
       </div>
       <div class="hero-ornament" aria-hidden="true"><span>❄</span><i>✦</i><b>✧</b></div>
     </header>
-    <nav class="tabs" role="tablist" aria-label="Host views">
-      <button id="tab-rounds" type="button" role="tab" aria-controls="rounds" aria-selected="true"><span aria-hidden="true">☷</span> Rounds</button>
-      <button id="tab-leaderboard" type="button" role="tab" aria-controls="leaderboard" aria-selected="false" tabindex="-1"><span aria-hidden="true">▥</span> Leaderboard</button>
-      <button id="tab-winners" type="button" role="tab" aria-controls="winners" aria-selected="false" tabindex="-1"><span aria-hidden="true">♕</span> Winners</button>
-      <button id="tab-invite" type="button" role="tab" aria-controls="invite" aria-selected="false" tabindex="-1"><span aria-hidden="true">⊞</span> Join &amp; rules</button>
-      <button id="tab-template" type="button" role="tab" aria-controls="template" aria-selected="false" tabindex="-1"><span aria-hidden="true">◈</span> Current template</button>
-    </nav>
+    <div class="tabs-bar">
+      <nav class="tabs" role="tablist" aria-label="Host views">
+        <button id="tab-rounds" type="button" role="tab" aria-controls="rounds" aria-selected="true"><span aria-hidden="true">☷</span> Rounds</button>
+        <button id="tab-leaderboard" type="button" role="tab" aria-controls="leaderboard" aria-selected="false" tabindex="-1"><span aria-hidden="true">▥</span> Leaderboard</button>
+        <button id="tab-winners" type="button" role="tab" aria-controls="winners" aria-selected="false" tabindex="-1"><span aria-hidden="true">♕</span> Winners</button>
+        <button id="tab-invite" type="button" role="tab" aria-controls="invite" aria-selected="false" tabindex="-1"><span aria-hidden="true">⊞</span> Join &amp; rules</button>
+        <button id="tab-template" type="button" role="tab" aria-controls="template" aria-selected="false" tabindex="-1"><span aria-hidden="true">◈</span> Current template</button>
+      </nav>
+      <span class="presence" id="presence"><span class="dot" aria-hidden="true"></span><span id="connected">0 connected</span></span>
+    </div>
 
     <p class="connection-error notice" id="connection-error" role="status" hidden></p>
 
@@ -55,9 +51,12 @@
           <h2 id="control-title">Ready to play?</h2>
           <p id="control-description">Invite players and start when everyone has joined.</p>
           <div class="progress-track" id="timer-track" hidden><div id="timer-progress"></div></div>
+          <audio id="round-start-sound" src="/static/sounds/2.mp3" preload="auto" hidden></audio>
           <button type="button" class="button primary wide" id="start-game">Start the game <span aria-hidden="true">→</span></button>
           <button type="button" class="button secondary wide" id="next-round" disabled>Start next round <span aria-hidden="true">→</span></button>
+          <button type="button" class="button secondary wide" id="finish-game" aria-describedby="finish-note" hidden>Finish game</button>
           <button type="button" class="button secondary wide" id="reset-game" hidden>Open a new lobby</button>
+          <p id="finish-note" class="finish-note" hidden>Only completed rounds count toward the final scores.</p>
           <p class="notice" role="status" id="action-message" hidden></p>
         </section>
         <section class="panel invite-teaser">
@@ -76,6 +75,8 @@
     <section id="winners" class="panel standalone" role="tabpanel" aria-labelledby="tab-winners" hidden>
       <header class="panel-heading"><div><h2>Winners</h2><p>The three highest totals take the podium.</p></div></header>
       <div id="host-podium"></div>
+      <div class="winner-confetti" id="winner-confetti" aria-hidden="true"></div>
+      <audio id="victory-sound" src="/static/sounds/victory.m4a" preload="auto" hidden></audio>
     </section>
 
     <section id="invite" class="dashboard invite-layout" role="tabpanel" aria-labelledby="tab-invite" hidden>
@@ -98,7 +99,13 @@
     </section>
 
     <section id="template" class="panel standalone template-panel" role="tabpanel" aria-labelledby="tab-template" hidden>
-      <header class="panel-heading"><div><h2 id="projection-title">Current template</h2><p id="projection-note">The template appears when a round starts.</p></div></header>
+      <header class="panel-heading">
+        <div><h2 id="projection-title">Current template</h2><p id="projection-note">The template appears when a round starts.</p></div>
+        <div class="projection-timer" id="projection-timer" hidden>
+          <span id="projection-clock-label"></span>
+          <span class="countdown" id="projection-clock" role="timer" aria-labelledby="projection-clock-label"></span>
+        </div>
+      </header>
       <img id="projection-image" alt="" hidden>
     </section>
   </main>
