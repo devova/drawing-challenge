@@ -1,4 +1,4 @@
-import { api, byId, element, message, podium, templateUrl } from "./common.js";
+import { api, byId, element, message, podium, templateUrl } from "./common.js?v=3";
 import { drawingFeatures, loadScoring, packFeatures, squareImage } from "./scoring.js";
 
 const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -402,7 +402,6 @@ function updateGallery(gallery) {
   grid.replaceChildren(template, ...cards);
 }
 
-let podiumKey;
 function applyState(result) {
   if (state && result.now < state.now) return;
   state = result;
@@ -415,13 +414,8 @@ function applyState(result) {
   byId("phase-label").dataset.phase = state.phase;
   updateRankings();
   updateControls();
-  const winners = state.phase === "finished" ? state.rankings : null;
-  const podiumRounds = state.completed_rounds ?? state.round_count;
-  const nextPodiumKey = JSON.stringify([podiumRounds, winners]);
-  if (nextPodiumKey !== podiumKey) {
-    podiumKey = nextPodiumKey;
-    podium(byId("host-podium"), winners, podiumRounds);
-  }
+  const winners = state.phase === "finished" && state.winners_revealed !== false ? state.rankings : null;
+  podium(byId("host-podium"), winners, state);
 
   const shown = state.gallery ?? state.current;
   const roundNumber = state.gallery?.round_number ?? state.round_number;

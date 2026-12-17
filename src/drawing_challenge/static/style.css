@@ -432,11 +432,19 @@ a { color: inherit; }
 .podium { display: grid; grid-template-columns: 1fr 1.14fr 1fr; align-items: end; gap: 10px; margin-top: 24px; }
 .podium-slot { min-width: 0; text-align: center; min-height: 144px; padding: 12px 5px; background: #f2e8dc; border: 1px solid #e5d6c6; border-radius: 13px; overflow-wrap: anywhere; }
 .podium-slot h3 { margin: 3px 0; font-size: 1rem; }
-.podium-slot p:last-child { color: var(--muted); font-size: .7rem; }
+.podium-details p { color: var(--muted); font-size: .7rem; }
 .podium-avatar { font-size: 2rem; }
-.podium .place-0 { min-height: 175px; padding-top: 18px; background: #f9edcb; border-color: #e8d5a5; }
-.podium .place-1 { background: #edf0ef; border-color: #dce3df; }
+.podium .place-0 { min-height: 188px; padding-top: 18px; background: #f9edcb; border-color: #e8d5a5; }
+.podium .place-1 { min-height: 163px; background: #edf0ef; border-color: #dce3df; }
 .medal { font-size: .77rem; font-weight: 750; }
+.podium-growing .podium-details { visibility: hidden; }
+.podium-growing .podium-slot {
+  animation: podium-rise var(--podium-duration) cubic-bezier(.3, 0, .35, 1) var(--podium-delay) both;
+}
+@keyframes podium-rise {
+  from { clip-path: inset(92% 0 0 round 13px); }
+  to { clip-path: inset(0 round 13px); }
+}
 
 .invite-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
 .qr-panel { text-align: center; display: grid; justify-items: center; }
@@ -635,5 +643,5 @@ a { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .template-overlay, #timer-progress { transition: none; }
-  .live-score:is(.similarity-up, .similarity-down) { animation: none; }
+  .live-score:is(.similarity-up, .similarity-down), .podium-growing .podium-slot { animation: none; }
 }

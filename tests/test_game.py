@@ -30,8 +30,11 @@ class GameRoundTest(TestCase):
         self.assertEqual(final["phase"], "finished")
         self.assertFalse(final["winners_revealed"])
         self.assertNotIn("rankings", game.snapshot(game.close_at, player=game.players["a"]))
-        game.winners_revealed = True
-        self.assertEqual(game.snapshot(game.close_at, player=game.players["a"])["rankings"], final["rankings"])
+        game.winners_revealed_at = game.close_at
+        revealed = game.snapshot(game.close_at + 750, player=game.players["a"])
+        self.assertEqual(revealed["rankings"], final["rankings"])
+        self.assertEqual(revealed["winners_revealed_at"], game.snapshot(game.close_at, host=True)["winners_revealed_at"])
+        self.assertEqual(revealed["now"] - revealed["winners_revealed_at"], 750)
         self.assertEqual([(row["name"], row["total"]) for row in final["rankings"]],
                          [("Snow", 90), ("Holly", 67)])
 

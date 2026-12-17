@@ -87,7 +87,7 @@ class Game:
         self.index = -1
         self.round_id = ""
         self.final_round_count: int | None = None
-        self.winners_revealed = False
+        self.winners_revealed_at: int | None = None
         self.preview_start = self.preview_end = self.draw_end = self.close_at = 0
 
     def phase(self, now: int) -> str:
@@ -176,10 +176,11 @@ class Game:
                 "preview_start": self.preview_start, "preview_end": self.preview_end,
                 "draw_end": self.draw_end, "close_at": self.close_at,
             }
-        if host or (phase == "finished" and self.winners_revealed):
+        if host or (phase == "finished" and self.winners_revealed_at is not None):
             state["rankings"] = self.rankings(now)
+            state["winners_revealed_at"] = self.winners_revealed_at
         if host:
-            state["winners_revealed"] = self.winners_revealed
+            state["winners_revealed"] = self.winners_revealed_at is not None
             state["gallery"] = self.gallery(now)
             state["submitted"] = sum(self.index in p["scores"] for p in self.players.values())
         if player is not None:
@@ -375,12 +376,13 @@ def create_app(data_dir: Path, origin: str, public: bool = False) -> FastAPI:
             if phase != "finished" and not game.finish(now):
                 raise HTTPException(409, "Finish the game after at least one round has closed.")
         elif action == "reveal" and phase == "finished":
-            game.winners_revealed = True
+            if game.winners_revealed_at is None:
+                game.winners_revealed_at = now
         elif action == "reset" and phase == "finished":
             game.index = -1
             game.drawings.clear()
             game.final_round_count = None
-            game.winners_revealed = False
+            game.winners_revealed_at = None
             game.round_id = ""
             game.players = {
                 key: player for key, player in game.players.items() if now - player["seen"] < 10_000

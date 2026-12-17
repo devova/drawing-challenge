@@ -1,4 +1,4 @@
-import { api, byId, element, message, podium, templateUrl } from "./common.js?v=2";
+import { api, byId, element, message, podium, templateUrl } from "./common.js?v=3";
 import { drawingFeatures, loadScoring, similarity, unpackFeatures } from "./scoring.js";
 
 const form = byId("join-form");
@@ -234,14 +234,10 @@ function paint() {
   if (pokeButton.hidden && !pokeReply.hidden) message(pokeReply, "");
 
   if (showWinners) {
-    const final = byId("player-podium");
-    const podiumRounds = state.completed_rounds ?? state.round_count;
-    const snapshot = JSON.stringify([podiumRounds, state.rankings.map(({ name, total }) => [name, total])]);
-    if (final.dataset.snapshot !== snapshot) {
-      final.dataset.snapshot = snapshot;
-      podium(final, state.rankings, podiumRounds);
-      byId("final-total").textContent = "Your final score: " + player.total;
-    }
+    podium(byId("player-podium"), state.rankings, state);
+    const total = "Your final score: " + player.total;
+    const finalTotal = byId("final-total");
+    if (finalTotal.textContent !== total) finalTotal.textContent = total;
   } else if (active) {
     const time = performance.now() + gameClock;
     const ready = time >= current.preview_start;
