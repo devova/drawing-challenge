@@ -10,6 +10,7 @@ const submitButton = byId("submit-drawing");
 const storageKey = "merry-sketch-player";
 const draftKey = "merry-sketch-draft";
 const notices = byId("player-message");
+const liveScoreText = byId("live-score");
 const tools = [byId("pencil"), byId("eraser")];
 
 let key = sessionStorage.getItem(storageKey);
@@ -23,6 +24,7 @@ let pointer = null;
 let erasing = false;
 let dirty = true;
 let liveEnabled = true;
+let lastLiveScore = null;
 let pendingScore = null;
 let sending = false;
 let retryAt = 0;
@@ -177,7 +179,9 @@ function startRound(current) {
   byId("preview-image").removeAttribute("src");
   overlay.classList.remove("fading");
   overlay.hidden = true;
-  byId("live-score").textContent = "";
+  lastLiveScore = null;
+  liveScoreText.classList.remove("similarity-up", "similarity-down");
+  liveScoreText.textContent = "";
   const draft = readDraft(current.id);
   if (!draft) {
     clearDraft();
@@ -243,7 +247,8 @@ function paint() {
     submitButton.disabled = !canDraw || pendingScore !== null || !reference || !cv || restoring;
     if (!preview && time >= current.draw_end && time <= current.close_at && performance.now() >= retryAt) submit();
     if (time > current.draw_end && !sending && player.score === null) {
-      byId("live-score").textContent = time <= current.close_at ? "Submitting your drawing…" : "Waiting for the round to close…";
+      liveScoreText.classList.remove("similarity-up", "similarity-down");
+      liveScoreText.textContent = time <= current.close_at ? "Submitting your drawing…" : "Waiting for the round to close…";
     }
   } else {
     const result = byId("round-result");
@@ -400,13 +405,26 @@ document.addEventListener("visibilitychange", () => {
   else paint();
 });
 
+liveScoreText.addEventListener("animationend", () => {
+  liveScoreText.classList.remove("similarity-up", "similarity-down");
+});
+
 setInterval(() => {
   if (!cv || !reference || !dirty || !liveEnabled || !canMark() || document.hidden) return;
   const started = performance.now();
   const score = similarity(drawingFeatures(cv, canvas), reference);
   dirty = false;
   liveEnabled = performance.now() - started < 35;
-  byId("live-score").textContent = liveEnabled ? "Live similarity: " + score + " / 100" : "";
+  if (!liveEnabled) {
+    liveScoreText.textContent = "";
+    return;
+  }
+  if (score === lastLiveScore) return;
+  const change = score - (lastLiveScore ?? score);
+  lastLiveScore = score;
+  liveScoreText.textContent = "Live similarity: " + score + " / 100";
+  liveScoreText.classList.toggle("similarity-up", change > 0);
+  liveScoreText.classList.toggle("similarity-down", change < 0);
 }, 800);
 setInterval(paint, 120);
 prepareScoring();
